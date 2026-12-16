@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="C.O.M.P.">
+<meta name="theme-color" content="#000000">
+<title>C.O.M.P. Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--l:#2a2a2a;--m:#8c8c8c}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#000}
+body{margin:0;color:#fff;background:#000;font:15px/1.5 Inter,-apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.it{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;letter-spacing:.01em}
+header{position:sticky;top:0;z-index:5;background:#000;border-bottom:1px solid var(--l);padding:calc(10px + env(safe-area-inset-top)) 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-size:30px;color:#fff;text-decoration:none;letter-spacing:.18em}
+nav{display:flex;gap:4px}
+nav a{color:var(--m);text-decoration:none;padding:6px 12px;border-bottom:1px solid transparent}
+nav a.on{color:#fff;border-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+h3.it{font-size:26px;margin:32px 0 12px;border-bottom:1px solid var(--l);padding-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h3 .sm{font-family:Inter,sans-serif;font-style:normal;font-weight:400;color:var(--m)}
+.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
+.card{border:1px solid var(--l);padding:14px 16px;min-width:0}
+.num{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mut{color:var(--m)}.sm{font-size:13px}.r{text-align:right}
+.big{font-size:clamp(52px,12vw,104px);line-height:1;margin:4px 0 16px;font-variant-numeric:lining-nums}
+.hero{border-bottom:1px solid var(--l);padding-bottom:24px}
+.split{display:flex;gap:40px;margin-bottom:18px;flex-wrap:wrap}.split span{display:block}.split b{font-size:20px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}
+.b{background:#000;color:#fff;border:1px solid #555;padding:9px 16px;font:inherit;cursor:pointer;min-height:40px}
+.b:hover{border-color:#fff}.b.p{background:#fff;color:#000;border-color:#fff}.b.s{padding:4px 10px;min-height:32px;font-size:13px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bet .top{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+.teams{font-size:24px;line-height:1.15}.sel{margin:2px 0 8px}
+.meta{display:flex;gap:6px 16px;flex-wrap:wrap;color:var(--m);font-size:13px;margin-bottom:10px}
+.tag{font-size:12px;padding:1px 8px;border:1px solid #fff}
+.tag.live{background:#fff;color:#000;font-weight:600}.tag.settled{border-color:#555;color:var(--m)}
+.bet.settled{opacity:.75}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:none;color:var(--m);border:1px solid var(--l);padding:5px 12px;font:inherit;cursor:pointer}.chip.on{color:#000;background:#fff;border-color:#fff}
+.tx{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--l);padding:10px 2px}
+.tx>div:first-child{flex:1;min-width:180px}
+.empty{border:1px dashed #444;padding:24px;text-align:center;color:var(--m)}.empty .b{margin-top:12px}
+dialog{background:#000;color:#fff;border:1px solid #666;padding:20px;width:min(480px,calc(100% - 24px))}
+dialog::backdrop{background:rgba(0,0,0,.85)}
+dialog h2{margin:0 0 12px;font-size:28px}
+label{display:block;margin-bottom:12px;color:var(--m);font-size:13px}
+input,select{display:block;width:100%;margin-top:4px;background:#000;color:#fff;border:1px solid #444;padding:10px;font:inherit;font-size:16px;border-radius:0;color-scheme:dark}
+#err{color:#fff;min-height:1.4em;margin:0 0 8px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#000;padding:8px 16px;z-index:20;display:none}
+svg{display:block;width:100%;height:180px}
+@media(max-width:720px){
+nav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid var(--l);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav a{padding:8px 6px;font-size:13px}main{padding-bottom:100px}.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.logo{font-size:26px}}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}.card:hover{border-color:#555}}
+</style>
+</head>
+<body>
+<header><a class="logo it" href="#dash">C.O.M.P.</a>
+<nav><a data-r="dash" href="#dash">Dashboard</a><a data-r="bets" href="#bets">Wagers</a><a data-r="ledger" href="#ledger">Ledger</a><a data-r="books" href="#books">Books</a><a data-r="data" href="#data">Data</a></nav></header>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+<script>
+/* ===== C.O.M.P. data layer: one shared object, saved in this browser's localStorage =====
+ S = { books:[{id,name}],
+       bets:[{id,sport,league,teams,selection,odds(American),stake,bookId,start,status:open|won|lost|push,placedAt,settledAt}],
+       tx:[{id,type,bookId,amount(cash change),pnl?,date,betId?,note}] }
+ Balances are never stored; they are always derived from tx, so they cannot drift. */
+const KEY='comp.v1';
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const def=()=>({v:1,books:['FanDuel','bet365','DraftKings','BetMGM'].map(name=>({id:uid(),name})),bets:[],tx:[]});
+let S=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.books)&&Array.isArray(d.bets)&&Array.isArray(d.tx))return d}catch(e){}return def()})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save: browser storage is unavailable.')}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round(n*100)/100;
+const money=n=>(n<-0.004?'\u2212':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sgn=n=>n>0.004?'+'+money(n):money(n);
+const odds=o=>o>0?'+'+o:String(o);
+const dec=o=>o>0?o/100+1:100/-o+1;
+const toAm=d=>d>=2?Math.round((d-1)*100):Math.round(-100/(d-1));
+const pnl=b=>b.status==='won'?r2(b.stake*(dec(b.odds)-1)):b.status==='lost'?-b.stake:0;
+const dt=i=>new Date(i).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const dkey=i=>new Date(i).toLocaleDateString('en-CA');
+const loc=i=>{const d=new Date(i);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const state=b=>b.status!=='open'?'settled':new Date(b.start)<=new Date()?'live':'upcoming';
+const bookName=id=>(S.books.find(b=>b.id===id)||{name:'Removed book'}).name;
+const TL={bet_placed:'Wager placed',win:'Win',loss:'Loss',push:'Push',deposit:'Deposit',withdrawal:'Withdrawal',adjustment:'Balance adjustment'};
+let timer;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(timer);timer=setTimeout(()=>t.style.display='none',3500)}
+
+/* Rebuilds a wager's transactions from scratch, so settlement can never be recorded twice. */
+function syncBet(b){
+  S.tx=S.tx.filter(t=>t.betId!==b.id);
+  const base={bookId:b.bookId,betId:b.id,sample:b.sample};
+  S.tx.push({...base,id:uid(),type:'bet_placed',amount:-b.stake,date:b.placedAt});
+  if(b.status!=='open'){const p=pnl(b);
+    S.tx.push({...base,id:uid(),type:b.status==='won'?'win':b.status==='lost'?'loss':'push',amount:b.status==='won'?r2(b.stake+p):b.status==='push'?b.stake:0,pnl:p,date:b.settledAt})}
+}
+function calc(){
+  const per={};S.books.forEach(b=>per[b.id]={avail:0,comm:0});
+  S.tx.forEach(t=>{if(per[t.bookId])per[t.bookId].avail+=t.amount});
+  const now=new Date(),td=dkey(now),ws=new Date(now);ws.setHours(0,0,0,0);ws.setDate(ws.getDate()-((ws.getDay()+6)%7));
+  const ms=new Date(now.getFullYear(),now.getMonth(),1);
+  let wag=0,od=0,sS=0,sP=0,d=0,w=0,m=0;const days={};
+  S.bets.forEach(b=>{wag+=b.stake;od+=dec(b.odds);
+    if(b.status==='open'){if(per[b.bookId])per[b.bookId].comm+=b.stake}
+    else{const p=pnl(b),s=new Date(b.settledAt);sS+=b.stake;sP+=p;if(dkey(s)===td)d+=p;if(s>=ws)w+=p;if(s>=ms)m+=p;days[dkey(s)]=(days[dkey(s)]||0)+p}});
+  let avail=0,comm=0;Object.values(per).forEach(p=>{avail+=p.avail;comm+=p.comm});
+  const n=S.bets.length;
+  return {per,avail:r2(avail),comm:r2(comm),total:r2(avail+comm),wag,n,avgS:n?wag/n:0,avgO:n?toAm(od/n):null,avgD:n?od/n:0,sS,sP:r2(sP),roi:sS?sP/sS*100:null,d,w,m,days}
+}
+const commit=()=>{save();render()};
+
+/* ===== Forms ===== */
+function form(title,f,cb){
+  const d=$('#dlg');
+  d.innerHTML=`<form id="f"><h2 class="it">${title}</h2>${f.map(x=>`<label>${x.l}${x.t==='select'?`<select name="${x.k}">${x.o.map(o=>`<option value="${esc(o[0])}"${o[0]===x.v?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`:`<input name="${x.k}" type="${x.t||'text'}" value="${esc(x.v??'')}"${x.t==='number'?` step="${x.step||'any'}" inputmode="decimal"`:''}${x.ph?` placeholder="${esc(x.ph)}"`:''}${x.list?` list="dl-${x.k}"`:''} autocomplete="off">`}${x.list?`<datalist id="dl-${x.k}">${x.list.map(o=>`<option value="${o}">`).join('')}</datalist>`:''}</label>`).join('')}<p id="err" role="alert"></p><div class="row"><button type="button" class="b" data-a="close">Cancel</button><button class="b p">Save</button></div></form>`;
+  d.showModal();
+  $('#f').onsubmit=ev=>{ev.preventDefault();const v={};new FormData(ev.target).forEach((x,k)=>v[k]=x.toString().trim());
+    const miss=f.find(x=>x.r&&!v[x.k]);if(miss){$('#err').textContent=miss.l+' is required.';return}
+    const er=cb(v);if(er)$('#err').textContent=er;else d.close()};
+}
+const bookOpts=()=>S.books.map(x=>[x.id,x.name]);
+function betForm(b){
+  if(!S.books.length)return toast('Add a sportsbook first.');
+  const e=!!b,x=b||{};
+  form(e?'Edit wager':'Place wager',[
+    {k:'sport',l:'Sport',v:x.sport,r:1,list:['Football','Basketball','Baseball','Hockey','Soccer','Tennis','MMA','Golf']},
+    {k:'league',l:'League',v:x.league,r:1,ph:'NFL, NBA, EPL...'},
+    {k:'teams',l:'Teams or competitors',v:x.teams,r:1,ph:'Team A vs Team B'},
+    {k:'selection',l:'Bet selection',v:x.selection,r:1,ph:'Team A -3.5'},
+    {k:'odds',l:'American odds',t:'number',step:'1',v:x.odds,r:1,ph:'-110 or +150'},
+    {k:'stake',l:'Stake',t:'number',step:'0.01',v:x.stake,r:1},
+    {k:'bookId',l:'Sportsbook',t:'select',o:bookOpts(),v:x.bookId},
+    {k:'start',l:'Event start time',t:'datetime-local',v:x.start?loc(x.start):'',r:1},
+    ...(e?[{k:'status',l:'Status',t:'select',o:[['open','Open'],['won','Won'],['lost','Lost'],['push','Push']],v:x.status}]:[])
+  ],v=>{
+    const o=+v.odds,s=r2(+v.stake),st=new Date(v.start);
+    if(!Number.isInteger(o)||Math.abs(o)<100)return 'Odds must be American format, such as -110 or +150.';
+    if(!(s>0))return 'Stake must be greater than 0.';
+    if(isNaN(st))return 'Enter a valid event start time.';
+    const now=new Date().toISOString();
+    if(!e&&s>calc().per[v.bookId].avail+1e-9)return 'Stake is more than the available balance at this sportsbook. Deposit funds or lower the stake.';
+    const t=e?b:{id:uid(),placedAt:now,status:'open'};
+    const prev=t.status;
+    Object.assign(t,{sport:v.sport,league:v.league,teams:v.teams,selection:v.selection,odds:o,stake:s,bookId:v.bookId,start:st.toISOString()});
+    if(e){t.status=v.status;if(t.status==='open')delete t.settledAt;else if(prev==='open'||!t.settledAt)t.settledAt=now}
+    if(!e)S.bets.push(t);
+    syncBet(t);commit();
+  });
+}
+function txForm(type,t){
+  const e=!!t;type=e?t.type:type;
+  form((e?'Edit ':'New ')+type,[
+    {k:'bookId',l:'Sportsbook',t:'select',o:bookOpts(),v:t&&t.bookId},
+    {k:'amount',l:'Amount',t:'number',step:'0.01',v:t?Math.abs(t.amount):'',r:1},
+    {k:'date',l:'Date and time',t:'datetime-local',v:loc(t?t.date:new Date().toISOString()),r:1},
+    {k:'note',l:'Note (optional)',v:t&&t.note}
+  ],v=>{
+    const a=r2(+v.amount),d=new Date(v.date);
+    if(!(a>0))return 'Amount must be greater than 0.';
+    if(isNaN(d))return 'Enter a valid date.';
+    if(type==='withdrawal'){const av=calc().per[v.bookId].avail-(e&&t.bookId===v.bookId?t.amount:0);if(a>av+1e-9)return 'Withdrawal is more than the available balance at this sportsbook.'}
+    const rec={type,bookId:v.bookId,amount:type==='withdrawal'?-a:a,date:d.toISOString(),note:v.note};
+    e?Object.assign(t,rec):S.tx.push({id:uid(),...rec});commit();
+  });
+}
+function settle(id,st){const b=S.bets.find(x=>x.id===id);if(!b)return;b.status=st;if(st==='open')delete b.settledAt;else b.settledAt=new Date().toISOString();syncBet(b);commit()}
+function nameForm(title,val,cb){form(title,[{k:'name',l:'Sportsbook name',v:val,r:1}],v=>{
+  if(S.books.some(b=>b.name.toLowerCase()===v.name.toLowerCase()&&b.name!==val))return 'A sportsbook with that name already exists.';cb(v.name);commit()})}
+
+/* ===== Views ===== */
+const stat=(l,v,s)=>`<div class="card"><div class="mut sm">${l}</div><div class="num">${v}</div>${s?`<div class="mut sm">${s}</div>`:''}</div>`;
+const empty=(m,btn)=>`<div class="empty">${m}${btn||''}</div>`;
+const sampleBtn=`<div><button class="b" data-a="sample">Load sample data</button></div>`;
+function betCard(b){
+  const s=state(b),p=pnl(b),lab=s==='settled'?{won:'Won',lost:'Lost',push:'Push'}[b.status]:s==='live'?'Live':'Upcoming';
+  return `<article class="card bet ${s}"><div class="top"><span class="tag ${s}">${lab}</span><span class="mut sm">${esc(b.sport)}, ${esc(b.league)}</span></div>
+  <div class="teams it">${esc(b.teams)}</div><div class="sel">${esc(b.selection)} <b>${odds(b.odds)}</b></div>
+  <div class="meta"><span>Stake ${money(b.stake)}</span><span>${s==='settled'?'Profit '+sgn(p):'To win '+money(r2(b.stake*(dec(b.odds)-1)))}</span><span>${esc(bookName(b.bookId))}</span><span>Starts ${dt(b.start)}</span></div>
+  <div class="row">${s==='settled'?`<button class="b s" data-a="reopen" data-id="${b.id}">Reopen</button>`:['won','lost','pushed'].map(a=>`<button class="b s" data-a="${a}" data-id="${b.id}">${{won:'Won',lost:'Lost',pushed:'Push'}[a]}</button>`).join('')}
+  <button class="b s" data-a="edit" data-id="${b.id}">Edit</button><button class="b s" data-a="del" data-id="${b.id}">Remove</button></div></article>`;
+}
+function txRow(t,act){
+  const b=t.betId&&S.bets.find(x=>x.id===t.betId),man=t.type==='deposit'||t.type==='withdrawal';
+  const det=b?esc(b.teams)+', '+esc(b.selection):esc(t.note||'');
+  return `<div class="tx"><div><b>${TL[t.type]}</b> <span class="mut">${esc(bookName(t.bookId))}</span><div class="mut sm">${det?det+' / ':''}${dt(t.date)}</div></div>
+  <div class="r"><b>${sgn(t.amount)}</b>${t.pnl!==undefined?`<div class="mut sm">Profit ${sgn(t.pnl)}</div>`:''}</div>
+  ${act&&(man||t.type==='adjustment')?`<div class="row">${man?`<button class="b s" data-a="etx" data-id="${t.id}">Edit</button>`:''}<button class="b s" data-a="dtx" data-id="${t.id}">Delete</button></div>`:''}</div>`;
+}
+function chart(days){
+  const k=Object.keys(days).sort();
+  if(!k.length)return empty('No settled wagers yet. Mark a wager Won, Lost or Push to start your profit history.');
+  let run=0;const pts=[0,...k.map(x=>(run+=days[x]))],n=pts.length,W=600,H=180,P=10;
+  const mn=Math.min(0,...pts),mx=Math.max(0,...pts),X=i=>P+i/(n-1)*(W-2*P),Y=v=>H-P-(v-mn)/((mx-mn)||1)*(H-2*P);
+  return `<div class="card"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Cumulative profit and loss"><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#444" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/></svg>
+  <div class="row between mut sm"><span>${k[0]}</span><span>Cumulative ${sgn(run)}</span><span>${k[k.length-1]}</span></div></div>
+  <details style="margin-top:10px"><summary class="mut">Daily history</summary>${k.slice().reverse().map(x=>`<div class="tx"><span>${x}</span><b>${sgn(days[x])}</b></div>`).join('')}</details>`;
+}
+function dash(){
+  const c=calc(),act=S.bets.filter(b=>b.status==='open').sort((a,b)=>new Date(a.start)-new Date(b.start));
+  const rec=S.tx.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+  return `<section class="hero"><div class="mut">Total bankroll</div><div class="big it">${money(c.total)}</div>
+  <div class="split"><div><span class="mut sm">Available</span><b>${money(c.avail)}</b></div><div><span class="mut sm">In active wagers</span><b>${money(c.comm)}</b></div></div>
+  <div class="row"><button class="b p" data-a="newBet">Place wager</button><button class="b" data-a="dep">Deposit</button><button class="b" data-a="wd">Withdraw</button></div></section>
+  ${!S.bets.length&&!S.tx.length?`<div style="margin-top:20px">${empty('Nothing recorded yet. Deposit funds to a sportsbook, then place your first wager.',sampleBtn)}</div>`:''}
+  <h3 class="it">Sportsbooks <span class="sm">Combined ${money(c.total)}</span></h3>
+  <div class="grid g4">${S.books.map(b=>{const p=c.per[b.id];return stat(esc(b.name),money(r2(p.avail+p.comm)),`Available ${money(r2(p.avail))}, active ${money(r2(p.comm))}`)}).join('')||empty('No sportsbooks.')}</div>
+  <h3 class="it">Profit and loss <span class="sm">Settled wagers only</span></h3>
+  <div class="grid g4">${stat('Today',sgn(c.d))}${stat('This week',sgn(c.w),'Since Monday')}${stat('This month',sgn(c.m))}${stat('ROI',c.roi===null?'No data':(c.roi>0?'+':'')+c.roi.toFixed(2)+'%',c.sS?`${sgn(c.sP)} on ${money(c.sS)} settled`:'Needs a settled wager')}</div>
+  <h3 class="it">Wagers</h3>
+  <div class="grid g4">${stat('Total wagered',money(c.wag))}${stat('Number of wagers',c.n)}${stat('Average stake',money(c.avgS))}${stat('Average odds',c.n?odds(c.avgO):'No data',c.n?'Decimal '+c.avgD.toFixed(2):'')}</div>
+  <h3 class="it">History</h3>${chart(c.days)}
+  <h3 class="it">Active wagers <a class="sm" href="#bets" style="color:#fff">View all</a></h3>
+  <div class="grid g2">${act.slice(0,6).map(betCard).join('')||empty('No upcoming or live wagers.')}</div>
+  <h3 class="it">Recent transactions <a class="sm" href="#ledger" style="color:#fff">View all</a></h3>
+  ${rec.map(t=>txRow(t)).join('')||empty('No transactions yet.')}`;
+}
+let bf='all',lf='all';
+function betsV(){
+  const ord={live:0,upcoming:1,settled:2},all=S.bets.map(b=>({b,s:state(b)}));
+  const cnt=k=>k==='all'?all.length:all.filter(x=>x.s===k).length;
+  const list=all.filter(x=>bf==='all'||x.s===bf).sort((a,c)=>ord[a.s]-ord[c.s]||(a.s==='settled'?new Date(c.b.settledAt)-new Date(a.b.settledAt):new Date(a.b.start)-new Date(c.b.start)));
+  return `<h3 class="it" style="margin-top:0">Wagers <button class="b p" data-a="newBet">Place wager</button></h3>
+  <div class="chips">${['all','upcoming','live','settled'].map(k=>`<button class="chip${bf===k?' on':''}" data-a="fb" data-id="${k}">${k[0].toUpperCase()+k.slice(1)} ${cnt(k)}</button>`).join('')}</div>
+  <p class="mut sm">Wagers move from Upcoming to Live automatically when the event start time passes. Settle them yourself once the result is known.</p>
+  <div class="grid g2">${list.map(x=>betCard(x.b)).join('')||empty(S.bets.length?'No wagers in this view.':'No wagers yet.',S.bets.length?'':sampleBtn)}</div>`;
+}
+function ledger(){
+  const f={all:()=>1,wagers:t=>t.type==='bet_placed',settle:t=>['win','loss','push'].includes(t.type),deposit:t=>t.type==='deposit',withdrawal:t=>t.type==='withdrawal',adjustment:t=>t.type==='adjustment'};
+  const L={all:'All',wagers:'Wagers placed',settle:'Settlements',deposit:'Deposits',withdrawal:'Withdrawals',adjustment:'Adjustments'};
+  const rows=S.tx.filter(f[lf]).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  return `<h3 class="it" style="margin-top:0">Ledger <span><button class="b" data-a="dep">Deposit</button> <button class="b" data-a="wd">Withdraw</button></span></h3>
+  <div class="chips">${Object.keys(L).map(k=>`<button class="chip${lf===k?' on':''}" data-a="fl" data-id="${k}">${L[k]}</button>`).join('')}</div>
+  <p class="mut sm">Deposits, withdrawals and balance adjustments are kept apart from betting profit. Wager entries update when you edit the wager.</p>
+  ${rows.map(t=>txRow(t,1)).join('')||empty('No transactions in this view.')}`;
+}
+function books(){
+  const c=calc();
+  return `<h3 class="it" style="margin-top:0">Sportsbooks <button class="b p" data-a="addBook">Add sportsbook</button></h3>
+  <p class="mut sm">Balances come from your deposits, withdrawals and wagers. Use Set balance to match what the sportsbook shows; the difference is saved as an adjustment, not as profit.</p>
+  <div class="grid g2">${S.books.map(b=>{const p=c.per[b.id];return `<div class="card"><div class="teams it">${esc(b.name)}</div><div class="num">${money(r2(p.avail+p.comm))}</div><div class="mut sm">Available ${money(r2(p.avail))}, in active wagers ${money(r2(p.comm))}</div>
+  <div class="row" style="margin-top:10px"><button class="b s" data-a="bal" data-id="${b.id}">Set balance</button><button class="b s" data-a="ren" data-id="${b.id}">Rename</button><button class="b s" data-a="rmBook" data-id="${b.id}">Remove</button></div></div>`}).join('')||empty('No sportsbooks yet.')}</div>
+  <div class="card" style="margin-top:12px"><div class="mut sm">Combined bankroll</div><div class="num">${money(c.total)}</div></div>`;
+}
+function data(){
+  const hs=S.bets.some(b=>b.sample)||S.tx.some(t=>t.sample);
+  return `<h3 class="it" style="margin-top:0">Data</h3>
+  <div class="card"><p style="margin-top:0">Your data is stored only in this browser on this device. It does not sync between desktop and iPhone, and clearing browser data deletes it. Export a backup regularly.</p>
+  <div class="row"><button class="b p" data-a="exp">Export backup</button><button class="b" data-a="imp">Import backup</button></div></div>
+  <div class="card" style="margin-top:12px"><p style="margin-top:0">Sample wagers use made-up teams and fighters for testing. They are not real events or results.</p>
+  <div class="row"><button class="b" data-a="sample">Load sample data</button>${hs?`<button class="b" data-a="unsample">Remove sample data</button>`:''}</div></div>
+  <div class="card" style="margin-top:12px"><p style="margin-top:0">Delete everything and restore the default sportsbooks.</p><button class="b" data-a="reset">Reset all data</button></div>`;
+}
+const routes={dash,bets:betsV,ledger,books,data};
+let sig='';
+function render(){
+  const r=routes[location.hash.slice(1)]?location.hash.slice(1):'dash';
+  $('#app').innerHTML=routes[r]();sig=S.bets.map(state).join();
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
+}
+
+/* ===== Actions ===== */
+function loadSample(){
+  const H=36e5,now=Date.now(),iso=h=>new Date(now+h*H).toISOString(),bk=n=>(S.books.find(b=>b.name===n)||S.books[0]);
+  if(!S.books.length)return toast('Add a sportsbook first.');
+  [['FanDuel',1000],['bet365',500],['DraftKings',750],['BetMGM',400]].forEach(([n,a])=>S.tx.push({id:uid(),type:'deposit',bookId:bk(n).id,amount:a,date:iso(-480),note:'Sample deposit',sample:1}));
+  S.tx.push({id:uid(),type:'withdrawal',bookId:bk('FanDuel').id,amount:-100,date:iso(-240),note:'Sample withdrawal',sample:1});
+  [['Football','NFL','Team A vs Team B','Team A -3.5',-110,50,'FanDuel',-72,'won'],['Basketball','NBA','Team C vs Team D','Over 224.5',-110,40,'DraftKings',-50,'lost'],
+   ['Tennis','ATP','Player X vs Player Y','Player X',150,25,'bet365',-30,'won'],['Hockey','NHL','Team E vs Team F','Team F +1.5',-180,60,'BetMGM',-26,'push'],
+   ['Soccer','League One','Team G vs Team H','Team H',220,20,'bet365',-5,'lost'],['Basketball','NBA','Team I vs Team J','Team I -2',-105,30,'FanDuel',-0.5,'open'],
+   ['Baseball','MLB','Team K vs Team L','Under 8.5',-115,35,'DraftKings',6,'open'],['MMA','UFC','Fighter M vs Fighter N','Fighter N',120,15,'BetMGM',30,'open']
+  ].forEach(([sport,league,teams,selection,o,stake,book,h,status])=>{
+    const b={id:uid(),sport,league,teams,selection,odds:o,stake,bookId:bk(book).id,start:iso(h),status,placedAt:iso(Math.min(-1,h-1)),sample:1};
+    if(status!=='open')b.settledAt=iso(h+2);S.bets.push(b);syncBet(b)});
+  commit();toast('Sample data loaded.');
+}
+const A={
+  close:()=>$('#dlg').close(),newBet:()=>betForm(),edit:id=>betForm(S.bets.find(b=>b.id===id)),
+  del:id=>{if(confirm('Remove this wager and its transactions?')){S.bets=S.bets.filter(b=>b.id!==id);S.tx=S.tx.filter(t=>t.betId!==id);commit()}},
+  won:id=>settle(id,'won'),lost:id=>settle(id,'lost'),pushed:id=>settle(id,'push'),reopen:id=>settle(id,'open'),
+  dep:()=>S.books.length?txForm('deposit'):toast('Add a sportsbook first.'),wd:()=>S.books.length?txForm('withdrawal'):toast('Add a sportsbook first.'),
+  etx:id=>txForm(null,S.tx.find(t=>t.id===id)),dtx:id=>{if(confirm('Delete this transaction?')){S.tx=S.tx.filter(t=>t.id!==id);commit()}},
+  fb:id=>{bf=id;render()},fl:id=>{lf=id;render()},
+  addBook:()=>nameForm('Add sportsbook','',n=>S.books.push({id:uid(),name:n})),
+  ren:id=>{const b=S.books.find(x=>x.id===id);nameForm('Rename sportsbook',b.name,n=>b.name=n)},
+  bal:id=>{const b=S.books.find(x=>x.id===id),cur=r2(calc().per[id].avail);
+    form('Set available balance for '+esc(b.name),[{k:'v',l:'Available balance now shown by the sportsbook',t:'number',step:'0.01',v:cur,r:1}],v=>{
+      const n=r2(+v.v);if(!isFinite(n)||n<0)return 'Enter a balance of 0 or more.';const diff=r2(n-cur);
+      if(diff)S.tx.push({id:uid(),type:'adjustment',bookId:id,amount:diff,date:new Date().toISOString(),note:'Manual balance set'});commit()})},
+  rmBook:id=>{if(S.bets.some(b=>b.bookId===id)||S.tx.some(t=>t.bookId===id))return toast('This sportsbook has wagers or transactions. Remove those first.');
+    if(confirm('Remove this sportsbook?')){S.books=S.books.filter(b=>b.id!==id);commit()}},
+  sample:loadSample,
+  unsample:()=>{S.bets=S.bets.filter(b=>!b.sample);S.tx=S.tx.filter(t=>!t.sample);commit();toast('Sample data removed.')},
+  exp:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='comp-backup-'+dkey(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)},
+  imp:()=>$('#imp').click(),
+  reset:()=>{if(confirm('Delete all wagers, transactions and balances? This cannot be undone.')){S=def();commit()}}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.id)});
+$('#imp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  f.text().then(x=>{const d=JSON.parse(x);if(!d||!Array.isArray(d.books)||!Array.isArray(d.bets)||!Array.isArray(d.tx))throw 0;
+    if(confirm('Replace all current data with this backup?')){S=d;commit();toast('Backup imported.')}}).catch(()=>toast('That file is not a valid C.O.M.P. backup.'))});
+window.addEventListener('hashchange',render);
+setInterval(()=>{if(S.bets.map(state).join()!==sig)render()},30000);
+render();
+</script>
+</body>
+</html>
